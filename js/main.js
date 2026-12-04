@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 
+if (window.__failsafe) throw new Error('static page mode');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const touch = matchMedia('(hover:none),(pointer:coarse)').matches;
@@ -114,7 +115,11 @@ if (!touch) {
 }
 
 /* ================= SMOOTH SCROLL ================= */
-const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+// if the smooth-scroll library fails to load, fall back to normal scrolling
+const lenis = window.Lenis ? new Lenis({ lerp: 0.1, smoothWheel: true }) : {
+  on() {}, raf() {}, stop() {}, start() {},
+  scrollTo(el) { if (el === 0) window.scrollTo({ top: 0, behavior: 'smooth' }); else el.scrollIntoView({ behavior: 'smooth' }); },
+};
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(t => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
@@ -358,10 +363,26 @@ function shake(el, amp, n = 9) {
   return tl.to(el, { x: 0, y: 0, duration: 0.08 });
 }
 
+// the intro plays once; for a week after that (or on a #section link) the site opens directly. ?intro=1 replays it.
+const SEEN = 'introSeen';
+const store = { get() { try { return +localStorage.getItem(SEEN) || 0; } catch (e) { return 0; } }, set() { try { localStorage.setItem(SEEN, Date.now()); } catch (e) {} } };
+const forceIntro = new URLSearchParams(location.search).has('intro');
+const returning = !forceIntro && (location.hash.length > 1 || Date.now() - store.get() < 7 * 864e5);
+
 async function runLoader() {
   const loader = $('#loader'), word = $('#loaderWord'), glow = $('.loader__glow'), count = $('#loaderCount');
   const gate = $('#gate');
-  if (reduce) { loader.remove(); gsap.set(heroH1, { opacity: 1 }); await Hero.ready; Hero.intro(); heroUI(); return; }
+  if (reduce || returning) {
+    loader.remove(); gsap.set(heroH1, { opacity: 1 }); await Hero.ready; Hero.intro(); heroUI();
+    const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (target) requestAnimationFrame(() => target.scrollIntoView());
+    return;
+  }
+  // skip: remember it and reopen the page without the intro, so no half-finished animation or sound keeps running
+  const skip = $('#skipIntro');
+  skip.hidden = false;
+  loader.removeAttribute('aria-hidden');
+  skip.addEventListener('click', e => { e.stopPropagation(); store.set(); history.replaceState(null, '', location.pathname); location.reload(); });
 
   // click to enter (browsers only allow sound after a click)
   gsap.fromTo(glow, { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(3)' });
@@ -371,7 +392,7 @@ async function runLoader() {
     const go = withSound => { setSoundUI(Sound.enable(withSound)); res(); };
     $('#enterSound').addEventListener('click', () => go(true), { once: true });
     $('#enterMute').addEventListener('click', e => { e.stopPropagation(); go(false); }, { once: true });
-    const kd = e => { if (e.key === 'Enter') { removeEventListener('keydown', kd); go(true); } }; addEventListener('keydown', kd);
+    const kd = e => { if (e.key === 'Enter' && e.target !== skip) { removeEventListener('keydown', kd); go(true); } }; addEventListener('keydown', kd);
   });
   gsap.killTweensOf(glow);
   gsap.to(gate, { opacity: 0, duration: 0.25, onComplete: () => gate.remove() });
@@ -509,6 +530,7 @@ async function runLoader() {
   await gsap.to(word, { x: dx, y: dy, scale: sc, duration: 1.3, ease: 'expo.inOut' });
   gsap.set(heroH1, { opacity: 1 });
   loader.remove();
+  store.set();
   heroUI();
 }
 
@@ -851,7 +873,6 @@ const Dust = (() => {
 
 /* ================= SERVICES ================= */
 $$('.srow').forEach(r => {
-  r.addEventListener('click', () => window.open('https://wa.me/919876963879?text=' + encodeURIComponent(r.dataset.msg), '_blank', 'noopener'));
   gsap.from(r, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: r, start: 'top 90%' } });
 });
 
@@ -873,7 +894,7 @@ const PROJECTS = [
     const el = document.createElement('div'); el.className = 'wcard'; el.dataset.cursor = 'Visit live';
     el.innerHTML = `<div class="wcard__in"><img src="images/work/${p.id}${small() ? '-s' : ''}.webp" alt="${p.name} website" loading="lazy"><span class="wcard__live">Live</span></div>
       <div class="wcard__info"><b>${String(i + 1).padStart(2, '0')} · ${p.name}</b><span>${p.tag}</span></div>
-      <a href="${url}" target="_blank" rel="noopener" aria-label="Open ${p.name}"></a>`;
+      <a href="${url}" target="_blank" rel="noopener" tabindex="-1" aria-label="Open ${p.name}"></a>`;
     world.appendChild(el); return { el, p, url, frame: null, timer: 0 };
   });
   let GAP, cw, active = -1;
@@ -1037,6 +1058,11 @@ const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '
 const tickClock = () => { $('#clock').textContent = fmt.format(new Date()); };
 tickClock(); setInterval(tickClock, 15000);
 
+/* header WhatsApp button (phones): hidden while the big contact buttons are on screen */
+new IntersectionObserver(([en]) => $('#waFab').classList.toggle('away', en.isIntersecting)).observe($('.contact__btns'));
+$$('.qa').forEach(d => d.addEventListener('toggle', () => ScrollTrigger.refresh()));
+
 ScrollTrigger.sort();
 document.fonts.ready.then(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
-runLoader();
+window.__ready = true;
+runLoader().catch(err => { console.error(err); failsafe(); });

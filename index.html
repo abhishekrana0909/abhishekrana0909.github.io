@@ -10,11 +10,22 @@
 <meta property="og:description" content="Websites that make a business look as serious as it is.">
 <meta property="og:image" content="https://abhishekrana0909.github.io/images/og.jpg">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://abhishekrana0909.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://abhishekrana0909.github.io/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Abhishek Rana, Web Developer","url":"https://abhishekrana0909.github.io/","image":"https://abhishekrana0909.github.io/images/og.jpg","description":"Fast, animated, mobile-first websites for businesses.","telephone":"+919876963879","address":{"@type":"PostalAddress","addressLocality":"Mohali","addressRegion":"Punjab","addressCountry":"IN"}}</script>
+<script>
+/* safety net: if a library fails to load or the app never starts, show the plain page instead of a stuck loader */
+window.__failsafe = false;
+function failsafe(){ if (window.__failsafe) return; window.__failsafe = true; document.documentElement.classList.add('failsafe'); var l = document.getElementById('loader'); if (l) l.remove(); if (document.body) document.body.classList.remove('is-loading'); }
+addEventListener('load', function(){ setTimeout(function(){ if (!window.__ready) failsafe(); }, 1500); });
+setTimeout(function(){ if (!window.__ready) failsafe(); }, 12000);
+</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 </head>
 <body class="is-loading">
@@ -28,6 +39,7 @@
     <p class="gate__label">Click to enter <span>· sound on</span></p>
     <button class="gate__mute" id="enterMute" type="button">enter without sound</button>
   </div>
+  <button class="skip" id="skipIntro" type="button" hidden>Skip intro →</button>
   <div class="loader__foot"><span>Mohali, Punjab</span><span id="loaderCount">000</span></div>
 </div>
 
@@ -58,7 +70,7 @@
   <img class="hero__fallback" id="heroFallback" src="images/abhishek.webp" alt="Abhishek Rana in a black suit" width="887" height="1216">
   <div class="hero__top">
     <p class="hero__avail"><span class="dot"></span>Available for new projects</p>
-    <p class="hero__loc">30.70° N, 76.71° E<br>Mohali, Punjab</p>
+    <p class="hero__loc"><span class="hero__geo">30.70° N, 76.71° E<br></span>Mohali, Punjab</p>
   </div>
   <div class="hero__name">
     <h1 class="chrome" id="heroName"><span>PORTFOLIO</span></h1>
@@ -76,9 +88,9 @@
   <p class="label">( Intro )</p>
   <p class="intro__big" id="introBig">I drove trucks in Dubai, sold paint in Punjab, and now I build websites in Mohali. Every one of those jobs taught me the same thing: <em>a business lives on trust.</em> My sites are built to earn it in the first five seconds.</p>
   <div class="intro__stats">
-    <div><b data-count="8">0</b><span>Live websites</span></div>
-    <div><b data-count="2">0</b><span>Countries worked in</span></div>
-    <div><b data-count="1">0</b><span>Family business I run</span></div>
+    <div><b data-count="8">8</b><span>Live websites</span></div>
+    <div><b data-count="2">2</b><span>Countries worked in</span></div>
+    <div><b data-count="1">1</b><span>Family business I run</span></div>
     <div><b>1:1</b><span>You talk to me directly</span></div>
   </div>
 </section>
@@ -132,21 +144,25 @@
     <h2 class="h2">What I can<br><span class="chrome">build for you</span></h2>
   </div>
   <ol class="slist" id="slist">
-    <li class="srow" data-cursor="Let's talk" data-msg="Namaste Abhishek, mujhe apne business ke liye website chahiye.">
+    <li class="srow" data-cursor="Let's talk">
       <span class="srow__n">01</span><h3>Business websites</h3>
-      <p>A clean, fast site for your shop, clinic, studio or company. Shows up on Google, opens fast on any phone, and turns visitors into WhatsApp messages.</p><span class="srow__arrow">↗</span>
+      <p>A clean, fast site for your shop, clinic, studio or company. Shows up on Google, opens fast on any phone, and turns visitors into WhatsApp messages. <span class="srow__ask">Ask on WhatsApp</span></p><span class="srow__arrow" aria-hidden="true">↗</span>
+      <a class="srow__link" target="_blank" rel="noopener" aria-label="Business websites: ask on WhatsApp" href="https://wa.me/919876963879?text=Namaste%20Abhishek%2C%20mujhe%20apne%20business%20ke%20liye%20website%20chahiye."></a>
     </li>
-    <li class="srow" data-cursor="Let's talk" data-msg="Namaste Abhishek, mujhe ek premium animated website chahiye.">
+    <li class="srow" data-cursor="Let's talk">
       <span class="srow__n">02</span><h3>Premium animated sites</h3>
-      <p>Loaders, scroll stories, 3D and motion like this page. For brands, portfolios and launches that need people to stop scrolling.</p><span class="srow__arrow">↗</span>
+      <p>Loaders, scroll stories, 3D and motion like this page. For brands, portfolios and launches that need people to stop scrolling. <span class="srow__ask">Ask on WhatsApp</span></p><span class="srow__arrow" aria-hidden="true">↗</span>
+      <a class="srow__link" target="_blank" rel="noopener" aria-label="Premium animated sites: ask on WhatsApp" href="https://wa.me/919876963879?text=Namaste%20Abhishek%2C%20mujhe%20ek%20premium%20animated%20website%20chahiye."></a>
     </li>
-    <li class="srow" data-cursor="Let's talk" data-msg="Namaste Abhishek, mujhe apni purani website redesign karwani hai.">
+    <li class="srow" data-cursor="Let's talk">
       <span class="srow__n">03</span><h3>Website redesign</h3>
-      <p>Old site that looks tired or loads slow? I rebuild it with a modern design, better speed and copy that actually sells.</p><span class="srow__arrow">↗</span>
+      <p>Old site that looks tired or loads slow? I rebuild it with a modern design, better speed and copy that actually sells. <span class="srow__ask">Ask on WhatsApp</span></p><span class="srow__arrow" aria-hidden="true">↗</span>
+      <a class="srow__link" target="_blank" rel="noopener" aria-label="Website redesign: ask on WhatsApp" href="https://wa.me/919876963879?text=Namaste%20Abhishek%2C%20mujhe%20apni%20purani%20website%20redesign%20karwani%20hai."></a>
     </li>
-    <li class="srow" data-cursor="Let's talk" data-msg="Namaste Abhishek, mujhe catalogue / WhatsApp order wali website chahiye.">
+    <li class="srow" data-cursor="Let's talk">
       <span class="srow__n">04</span><h3>Catalogue &amp; WhatsApp order sites</h3>
-      <p>Your products or shades in a browsable catalogue. Customers pick what they like and send the list straight to your WhatsApp. Built from running my own shop.</p><span class="srow__arrow">↗</span>
+      <p>Your products or shades in a browsable catalogue. Customers pick what they like and send the list straight to your WhatsApp. Built from running my own shop. <span class="srow__ask">Ask on WhatsApp</span></p><span class="srow__arrow" aria-hidden="true">↗</span>
+      <a class="srow__link" target="_blank" rel="noopener" aria-label="Catalogue and WhatsApp order sites: ask on WhatsApp" href="https://wa.me/919876963879?text=Namaste%20Abhishek%2C%20mujhe%20catalogue%20%2F%20WhatsApp%20order%20wali%20website%20chahiye."></a>
     </li>
   </ol>
 </section>
@@ -161,6 +177,45 @@
     </div>
     <div class="work__world" id="workWorld"></div>
     <div class="work__bar"><i id="workBar"></i></div>
+  </div>
+</section>
+
+<nav class="allwork" aria-label="All projects">
+  <p class="label">( All 8 projects )</p>
+  <ul>
+    <li><a href="https://abhishekrana0909.github.io/rana-paints/" target="_blank" rel="noopener">Rana Paints <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://abhishekrana0909.github.io/rana-paints-shades/" target="_blank" rel="noopener">Rana Paints Shades <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://abhishekrana0909.github.io/slate-and-saffron/" target="_blank" rel="noopener">Slate &amp; Saffron <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://abhishekrana0909.github.io/roast-and-ritual/" target="_blank" rel="noopener">Roast &amp; Ritual <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://abhishekrana0909.github.io/starpath/" target="_blank" rel="noopener">StarPath <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://abhishekrana0909.github.io/lift-lab/" target="_blank" rel="noopener">Lift Lab <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://abhishekrana0909.github.io/drugy-drip/" target="_blank" rel="noopener">Drugy Drip <span aria-hidden="true">↗</span></a></li>
+    <li><a href="https://abhishekrana0909.github.io/DWONcars/" target="_blank" rel="noopener">DWON Cars <span aria-hidden="true">↗</span></a></li>
+  </ul>
+</nav>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <p class="label">( How it works )</p>
+  <h2 class="h2">Four simple<br><span class="chrome">steps</span></h2>
+  <ol class="steps">
+    <li><b>01</b><h3>Talk</h3><p>Message me on WhatsApp and tell me about your business and what the site should do.</p></li>
+    <li><b>02</b><h3>Plan &amp; design</h3><p>We agree on pages, price and timeline. Then you see the design.</p></li>
+    <li><b>03</b><h3>Build &amp; check</h3><p>I build it and check it on phone and computer. You tell me what to change.</p></li>
+    <li><b>04</b><h3>Go live</h3><p>Your site goes online and you get the link to share with your customers.</p></li>
+  </ol>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+  <p class="label">( Questions )</p>
+  <h2 class="h2">Before you<br><span class="chrome">ask</span></h2>
+  <div class="faq__list">
+    <details class="qa"><summary>How much does a website cost?</summary><p>It depends on the number of pages and features. Tell me what you need on WhatsApp and I will send you a price.</p></details>
+    <details class="qa"><summary>How long does it take?</summary><p>It depends on the size of the site. We agree on a timeline before the work starts.</p></details>
+    <details class="qa"><summary>Will it work on phones?</summary><p>Yes. I build with phones in mind and check it on small screens before it goes live.</p></details>
+    <details class="qa"><summary>Do I need my own domain?</summary><p>A custom domain such as yourshop.com is bought separately. I can help you choose and connect it.</p></details>
+    <details class="qa"><summary>What do you need from me?</summary><p>Your business name, what you sell or do, a few real photos and your contact details.</p></details>
   </div>
 </section>
 
@@ -194,6 +249,8 @@
   <span>↑</span>
 </button>
 
+<a class="wafab" id="waFab" target="_blank" rel="noopener" href="https://wa.me/919876963879?text=Namaste%20Abhishek%2C%20mujhe%20website%20banwani%20hai.">WhatsApp <span aria-hidden="true">↗</span></a>
+
 <footer class="foot">
   <span>© 2026 Abhishek Rana</span>
   <span>Mohali <b id="clock">--:--</b> IST</span>
@@ -204,6 +261,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
-<script type="module" src="js/main.js?v=22"></script>
+<script type="module" src="js/main.js?v=23"></script>
 </body>
 </html>
