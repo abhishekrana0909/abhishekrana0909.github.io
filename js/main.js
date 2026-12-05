@@ -542,14 +542,14 @@ $$('[data-count]').forEach(b => {
   ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => gsap.to(o, { v: n, duration: 1.6, ease: 'power2.out', onUpdate: () => { b.textContent = Math.round(o.v); } }) });
 });
 
-/* ================= DUST: PORTFOLIO + photo blow away =================
+/* ================= DUST: PORTFOLIO + photo blow away, gather into the Experience heading =================
    A fixed overlay of points in screen px. Each point starts on a pixel of the hero (PORTFOLIO glyphs or the photo),
-   blows up into a faint cloud while the hero scrolls out (e1), floats behind the intro, then fades away (e3) as the
-   Experience section arrives. Everything is a function of scrollY, so scrolling up plays it backwards. */
+   blows up into a faint cloud while the hero scrolls out (e1), floats behind the intro, then swirls into a pixel of
+   "Experience that shapes my work" as it arrives (e3). Everything is a function of scrollY, so scrolling up plays it backwards. */
 const Dust = (() => {
   if (reduce) return { arm() {} };
   const hero = $('#hero'), heroCanvas = $('#heroCanvas'), heroSub = $('.hero__sub');
-  const nextSection = $('#experience');
+  const title = $('#experience .h2');
   const cv = document.createElement('canvas'); cv.className = 'dust'; cv.setAttribute('aria-hidden', 'true');
   document.body.appendChild(cv);
   let renderer;
@@ -661,10 +661,12 @@ const Dust = (() => {
       }
     }
     const N = S.length / 2; if (!N) return;
-    const endScroll = nextSection.getBoundingClientRect().top + sy - VH * 0.15;
+    // --- target: the Experience heading (page coords); fully formed when it is a third of the way down the screen ---
+    const endScroll = title.getBoundingClientRect().top + sy - VH * 0.32;
+    const tgt = glyphPixels(charsOf(title, r => ({ left: r.left, right: r.right, top: r.top + sy, bottom: r.bottom + sy, height: r.height })), 2);
     const A = new Float32Array(N * 2), CL = new Float32Array(N * 2), R4 = new Float32Array(N * 4), C1 = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
-      const p = { x: W / 2, y: endScroll + VH / 2, c: { col: [1, 1, 1] } };
+      const p = tgt.length ? tgt[(Math.random() * tgt.length) | 0] : { x: W / 2, y: endScroll + VH / 2, c: { col: [1, 1, 1] } };
       A[i * 2] = p.x; A[i * 2 + 1] = p.y; C1.set(p.c.col, i * 3);
       CL[i * 2] = W * (0.04 + Math.random() * 0.92); CL[i * 2 + 1] = VH * (0.08 + Math.pow(Math.random(), 1.2) * 0.84);
       R4[i * 4] = Math.random(); R4[i * 4 + 1] = Math.random(); R4[i * 4 + 2] = Math.random(); R4[i * 4 + 3] = Math.random();
@@ -695,11 +697,12 @@ const Dust = (() => {
       heroSub.style.opacity = 1 - clamp01(e1 / 0.35);
     }
     lastE1 = e1;
+    title.style.opacity = clamp01((e3 - 0.86) / 0.14);                  // the real heading takes over from the grains
     const on = e1 > 0 && e3 < 1;
     if (on !== active) { active = on; cv.style.display = on ? 'block' : 'none'; }
     if (!on) return;
-    U.uScroll.value = y; U.uE1.value = e1; U.uE3.value = 0; U.uTime.value = performance.now() / 1000;
-    U.uOut.value = 1 - e3;
+    U.uScroll.value = y; U.uE1.value = e1; U.uE3.value = e3; U.uTime.value = performance.now() / 1000;
+    U.uOut.value = 1 - clamp01((e3 - 0.93) / 0.07);
     renderer.render(scene, camera);
   }
   gsap.ticker.add(tick);
