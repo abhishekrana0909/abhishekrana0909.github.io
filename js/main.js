@@ -363,26 +363,25 @@ function shake(el, amp, n = 9) {
   return tl.to(el, { x: 0, y: 0, duration: 0.08 });
 }
 
-// the intro plays once; for a week after that (or on a #section link) the site opens directly. ?intro=1 replays it.
-const SEEN = 'introSeen';
-const store = { get() { try { return +localStorage.getItem(SEEN) || 0; } catch (e) { return 0; } }, set() { try { localStorage.setItem(SEEN, Date.now()); } catch (e) {} } };
-const forceIntro = new URLSearchParams(location.search).has('intro');
-const returning = !forceIntro && (location.hash.length > 1 || Date.now() - store.get() < 7 * 864e5);
+// the intro plays on every visit. It is left out only right after "Skip intro" and on #section links.
+const SKIP = 'skipIntro';
+const skipped = (() => { try { const v = sessionStorage.getItem(SKIP); sessionStorage.removeItem(SKIP); return !!v; } catch (e) { return false; } })();
+const direct = skipped || location.hash.length > 1;
 
 async function runLoader() {
   const loader = $('#loader'), word = $('#loaderWord'), glow = $('.loader__glow'), count = $('#loaderCount');
   const gate = $('#gate');
-  if (reduce || returning) {
+  if (reduce || direct) {
     loader.remove(); gsap.set(heroH1, { opacity: 1 }); await Hero.ready; Hero.intro(); heroUI();
     const target = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
     if (target) requestAnimationFrame(() => target.scrollIntoView());
     return;
   }
-  // skip: remember it and reopen the page without the intro, so no half-finished animation or sound keeps running
+  // skip: reopen the page once without the intro, so no half-finished animation or sound keeps running
   const skip = $('#skipIntro');
   skip.hidden = false;
   loader.removeAttribute('aria-hidden');
-  skip.addEventListener('click', e => { e.stopPropagation(); store.set(); history.replaceState(null, '', location.pathname); location.reload(); });
+  skip.addEventListener('click', e => { e.stopPropagation(); try { sessionStorage.setItem(SKIP, '1'); } catch (err) {} history.replaceState(null, '', location.pathname); location.reload(); });
 
   // click to enter (browsers only allow sound after a click)
   gsap.fromTo(glow, { scale: 0 }, { scale: 1, duration: 0.8, ease: 'back.out(3)' });
@@ -530,7 +529,6 @@ async function runLoader() {
   await gsap.to(word, { x: dx, y: dy, scale: sc, duration: 1.3, ease: 'expo.inOut' });
   gsap.set(heroH1, { opacity: 1 });
   loader.remove();
-  store.set();
   heroUI();
 }
 
