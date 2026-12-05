@@ -25,7 +25,7 @@ setTimeout(function(){ if (!window.__ready) failsafe(); }, 12000);
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Bebas+Neue&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=16">
+<link rel="stylesheet" href="css/style.css?v=17">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js"}}</script>
 </head>
 <body class="is-loading">
@@ -55,7 +55,7 @@ setTimeout(function(){ if (!window.__ready) failsafe(); }, 12000);
 </header>
 <!-- floating dock: section links + scroll progress -->
 <nav class="dock nav__links" id="dock" aria-label="Sections">
-  <a href="#journey">Journey</a>
+  <a href="#experience">Experience</a>
   <a href="#services">Services</a>
   <a href="#work">Work</a>
   <a href="#contact">Contact</a>
@@ -95,46 +95,15 @@ setTimeout(function(){ if (!window.__ready) failsafe(); }, 12000);
   </div>
 </section>
 
-<!-- JOURNEY -->
-<section class="journey" id="journey">
-  <div class="journey__track" id="journeyTrack">
-    <div class="jpanel jpanel--intro">
-      <p class="label">( Journey )</p>
-      <h2 class="jpanel__title">Three roads.<br><em>One direction.</em></h2>
-      <p class="jpanel__note">Scroll to travel</p>
-    </div>
-
-    <article class="jpanel jpanel--road">
-      <div class="jbg jbg--burj" aria-hidden="true"><img src="images/dubai.webp" srcset="images/dubai-s.webp 1200w, images/dubai.webp 2400w" sizes="100vw" alt="" loading="lazy"></div>
-      <div class="jpanel__meta"><span>Chapter 01</span><span>Dubai, UAE</span></div>
-      <h3 class="jpanel__place outline">DUBAI</h3>
-      <div class="jpanel__body">
-        <h4>The Road</h4>
-        <p>I started behind the wheel of a truck in the UAE. Long hours, hard deadlines, no excuses. The road taught me discipline: you deliver, on time, every time.</p>
-      </div>
-    </article>
-
-    <article class="jpanel jpanel--shop">
-      <div class="kbwrap" aria-hidden="true"><div class="kb" id="kb"></div></div>
-      <div class="jpanel__meta"><span>Chapter 02</span><span>Passi Kandi, Punjab</span></div>
-      <h3 class="jpanel__place outline">PUNJAB</h3>
-      <div class="jpanel__body">
-        <h4>The Shop</h4>
-        <p>Back home I joined our family store, Rana Paint Hardware &amp; Cement. Talking to customers every day showed me what a business really needs: trust, clarity, and a phone that rings.</p>
-      </div>
-    </article>
-
-    <article class="jpanel jpanel--code">
-      <div class="codefall" aria-hidden="true" id="codefall"><div class="codefall__in" id="codeIn"></div></div>
-      <div class="jpanel__meta"><span>Chapter 03</span><span>Mohali, Punjab</span></div>
-      <h3 class="jpanel__place outline">MOHALI</h3>
-      <div class="jpanel__body">
-        <h4>The Code</h4>
-        <p>Now I build websites. Fast, animated, mobile-first sites for businesses that want to be taken seriously. Same discipline. New road.</p>
-      </div>
-    </article>
-  </div>
-  <div class="journey__line"><i id="journeyLine"></i></div>
+<!-- EXPERIENCE -->
+<section class="xp" id="experience">
+  <p class="label">( Experience )</p>
+  <h2 class="h2">Experience that<br>shapes my work</h2>
+  <ol class="xp__list" id="xpList">
+    <li><span class="xp__place">Dubai, UAE</span><h3>Discipline</h3><p>Truck driving in the UAE taught me to meet deadlines without excuses.</p></li>
+    <li><span class="xp__place">Punjab</span><h3>Customer Insight</h3><p>Running our family paint store showed me what makes customers trust a business.</p></li>
+    <li><span class="xp__place">Mohali</span><h3>Web Development</h3><p>I now build fast, mobile-first websites that help businesses win that trust.</p></li>
+  </ol>
 </section>
 
 <!-- SERVICES -->
@@ -169,30 +138,28 @@ setTimeout(function(){ if (!window.__ready) failsafe(); }, 12000);
 
 <!-- WORK -->
 <section class="work" id="work">
-  <div class="work__stage" id="workStage">
-    <div class="work__head">
-      <p class="label">( Selected work · <span id="workIdx">01</span> / 08 )</p>
-      <h2 class="work__title" id="workTitle">Rana Paints</h2>
-      <p class="work__cat" id="workCat">Paint &amp; hardware store</p>
+  <div class="work__head">
+    <div>
+      <p class="label">( Selected work )</p>
+      <h2 class="h2">Websites I<br>have built</h2>
     </div>
-    <div class="work__world" id="workWorld"></div>
-    <div class="work__bar"><i id="workBar"></i></div>
+    <button class="wall__pause" id="wallPause" type="button" aria-pressed="false" data-cursor="Motion">Pause motion</button>
+  </div>
+  <div class="wall" id="wall">
+    <div class="wall__row">
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/rana-paints/"><img src="images/work/rana-paints-s.webp?v=2" alt="Rana Paints website" width="720" height="450" loading="lazy"><span>Rana Paints ↗</span></a>
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/rana-paints-shades/"><img src="images/work/rana-paints-shades-s.webp?v=2" alt="Rana Paints Shades website" width="720" height="450" loading="lazy"><span>Rana Paints Shades ↗</span></a>
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/slate-and-saffron/"><img src="images/work/slate-and-saffron-s.webp?v=2" alt="Slate and Saffron website" width="720" height="450" loading="lazy"><span>Slate &amp; Saffron ↗</span></a>
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/roast-and-ritual/"><img src="images/work/roast-and-ritual-s.webp?v=2" alt="Roast and Ritual website" width="720" height="450" loading="lazy"><span>Roast &amp; Ritual ↗</span></a>
+    </div>
+    <div class="wall__row wall__row--rev">
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/starpath/"><img src="images/work/starpath-s.webp?v=2" alt="StarPath website" width="720" height="450" loading="lazy"><span>StarPath ↗</span></a>
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/lift-lab/"><img src="images/work/lift-lab-s.webp?v=2" alt="Lift Lab website" width="720" height="450" loading="lazy"><span>Lift Lab ↗</span></a>
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/drugy-drip/"><img src="images/work/drugy-drip-s.webp?v=2" alt="Drugy Drip website" width="720" height="450" loading="lazy"><span>Drugy Drip ↗</span></a>
+      <a class="tile" data-cursor="Visit live" target="_blank" rel="noopener" href="https://abhishekrana0909.github.io/DWONcars/"><img src="images/work/DWONcars-s.webp?v=2" alt="DWON Cars website" width="720" height="450" loading="lazy"><span>DWON Cars ↗</span></a>
+    </div>
   </div>
 </section>
-
-<nav class="allwork" aria-label="All projects">
-  <p class="label">( All 8 projects )</p>
-  <ul>
-    <li><a href="https://abhishekrana0909.github.io/rana-paints/" target="_blank" rel="noopener">Rana Paints <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://abhishekrana0909.github.io/rana-paints-shades/" target="_blank" rel="noopener">Rana Paints Shades <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://abhishekrana0909.github.io/slate-and-saffron/" target="_blank" rel="noopener">Slate &amp; Saffron <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://abhishekrana0909.github.io/roast-and-ritual/" target="_blank" rel="noopener">Roast &amp; Ritual <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://abhishekrana0909.github.io/starpath/" target="_blank" rel="noopener">StarPath <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://abhishekrana0909.github.io/lift-lab/" target="_blank" rel="noopener">Lift Lab <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://abhishekrana0909.github.io/drugy-drip/" target="_blank" rel="noopener">Drugy Drip <span aria-hidden="true">↗</span></a></li>
-    <li><a href="https://abhishekrana0909.github.io/DWONcars/" target="_blank" rel="noopener">DWON Cars <span aria-hidden="true">↗</span></a></li>
-  </ul>
-</nav>
 
 <!-- PROCESS -->
 <section class="process" id="process">
@@ -261,6 +228,6 @@ setTimeout(function(){ if (!window.__ready) failsafe(); }, 12000);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
-<script type="module" src="js/main.js?v=23"></script>
+<script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>

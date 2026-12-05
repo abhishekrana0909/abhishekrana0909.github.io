@@ -544,169 +544,14 @@ $$('[data-count]').forEach(b => {
   ScrollTrigger.create({ trigger: b, start: 'top 90%', once: true, onEnter: () => gsap.to(o, { v: n, duration: 1.6, ease: 'power2.out', onUpdate: () => { b.textContent = Math.round(o.v); } }) });
 });
 
-/* ================= KEYBOARD (RANA / PAINTS) ================= */
-const Keyboard = (() => {
-  const kb = $('#kb');
-  const K = (label, o = {}) => ({ label, ...o });
-  const rows = [
-    [K('esc', { w: 1.5, word: 'l', fn: 1 }), ...'F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12'.split(' ').map(f => K(f, { fn: 1, small: 1 })), K('', { fn: 1 })],
-    [K('~`', { pair: 1 }), ...['!1', '@2', '#3', '$4', '%5', '^6', '&7', '*8', '(9', ')0', '_-', '+='].map(p => K(p, { pair: 1 })), K('delete', { w: 1.5, word: 'r' })],
-    [K('tab', { w: 1.5, word: 'l' }), ...'RANA'.split('').map(l => K(l, { hl: 1 })), ...'TYUIOP'.split('').map(l => K(l)), K('{[', { pair: 1 }), K('}]', { pair: 1 }), K('|\\', { pair: 1 })],
-    [K('caps lock', { w: 1.75, word: 'l' }), ...'PAINTS'.split('').map(l => K(l, { hl: 1 })), ...'JKL'.split('').map(l => K(l)), K(':;', { pair: 1 }), K('"\'', { pair: 1 }), K('return', { w: 1.75, word: 'r' })],
-    [K('shift', { w: 2.25, word: 'l' }), ...'ZXCVBNM'.split('').map(l => K(l)), K('<,', { pair: 1 }), K('>.', { pair: 1 }), K('?/', { pair: 1 }), K('shift', { w: 2.25, word: 'r' })],
-    [K('fn', { word: 'l' }), K('control', { word: 'l', sym: '⌃' }), K('option', { word: 'l', sym: '⌥' }), K('command', { w: 1.25, word: 'l', sym: '⌘' }), K('', { w: 5, space: 1 }), K('command', { w: 1.25, word: 'l', sym: '⌘' }), K('option', { word: 'l', sym: '⌥' }), K('◀'), K('▲▼', { pair: 1 }), K('▶')],
-  ];
-  const typeOrder = [];
-  rows.forEach((row, ri) => {
-    const r = document.createElement('div'); r.className = 'kb__row';
-    row.forEach((k, ki) => {
-      const el = document.createElement('div'); el.className = 'key' + (k.fn ? ' fn' : '') + (k.hl ? ' hl' : '');
-      if (k.w) el.style.setProperty('--w', k.w);
-      if (k.pair) el.innerHTML = `<span class="pair"><i>${k.label[0]}</i><i>${k.label.slice(1)}</i></span>`;
-      else if (k.word) el.innerHTML = (k.sym ? `<small class="t">${k.sym}</small>` : '') + `<small class="${k.word === 'r' ? 'r' : ''}">${k.label}</small>`;
-      else if (k.small) el.innerHTML = `<span style="font-size:calc(var(--u)*.17)">${k.label}</span>`;
-      else el.innerHTML = `<span>${k.label}</span>`;
-      el.dataset.label = k.label;
-      if (k.hl) typeOrder.push(el);
-      if (k.space) { el.dataset.space = 1; typeOrder.splice(4, 0, el); }
-      const wide = (k.w || 1) >= 1.5;
-      
-      const up = () => el.classList.remove('down');
-      el.addEventListener('pointerup', up); el.addEventListener('pointerleave', up);
-      r.appendChild(el);
-    });
-    kb.appendChild(r);
-  });
-  // RANA, space, PAINTS order: hl keys are RANA then PAINTS; space inserted at index 4
-  const spaceKey = $('[data-space]', kb);
-  const seq = [...typeOrder.filter(k => !k.dataset.space)];
-  seq.splice(4, 0, spaceKey);
-  // map real keyboard letters to keys
-  const byLetter = {};
-  $$('.key', kb).forEach(k => { const l = k.dataset.label; if (l && l.length === 1) (byLetter[l] = byLetter[l] || []).push(k); });
-  let inView = false, loopT;
-  addEventListener('keydown', e => {
-    if (!inView || e.repeat) return;
-    const ks = e.key === ' ' ? [spaceKey] : byLetter[e.key.toUpperCase()];
-    if (!ks) return; ks.forEach(k => k.classList.add('down'));
-    setTimeout(() => ks.forEach(k => k.classList.remove('down')), 140);
-  });
-  const typeAll = async () => {
-    for (const k of seq) {
-      if (!inView) return;
-      k.classList.add('down');
-      await wait(0.09); k.classList.remove('down'); await wait(rand(0.08, 0.18));
-    }
-  };
-  const loop = async () => { await typeAll(); if (inView) loopT = gsap.delayedCall(2.8, loop); };
-  new IntersectionObserver(([en]) => {
-    const was = inView; inView = en.intersectionRatio > 0.5;
-    if (inView && !was) { loopT && loopT.kill(); gsap.delayedCall(0.4, loop); }
-  }, { threshold: [0, 0.5, 0.8] }).observe($('.jpanel--shop'));
-})();
-
-/* ================= CODE TYPING (full background) ================= */
-(() => {
-  const box = $('#codeIn');
-  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const LINES = [
-    '// abhishek.rana — mohali, punjab',
-    'import { gsap } from "gsap";',
-    'import { WhatsApp } from "./contact";',
-    '',
-    'const client = { name: "your business", goal: "more customers" };',
-    '',
-    'export async function buildWebsite(client) {',
-    '  const site = await design({ style: "premium", mobileFirst: true });',
-    '  site.speed = "under 2 seconds";',
-    '  site.seo = google.ready(client.name);',
-    '  site.motion = gsap.timeline({ ease: "expo.out" });',
-    '  site.contact = new WhatsApp("+91 98769 63879");',
-    '  return deploy(site, { host: "github.io" });',
-    '}',
-    '',
-    '// discipline from the road, trust from the shop',
-    'while (!client.happy) {',
-    '  iterate(site);',
-    '  listen(client.feedback);',
-    '}',
-    '',
-    'const live = await buildWebsite(client);',
-    'console.log("Live at", live.url); // ✓ shipped',
-    '',
-  ];
-  const hl = s => {
-    if (/^\s*\/\//.test(s)) return `<span class="c">${esc(s)}</span>`;
-    return esc(s)
-      .replace(/(&quot;|")(.*?)\1/g, '<span class="s">"$2"</span>')
-      .replace(/\b(import|from|const|export|async|function|await|return|new|while)\b/g, '<span class="k">$1</span>')
-      .replace(/\b(\d+)\b(?![^<]*>)/g, '<span class="n">$1</span>');
-  };
-  let lineNo = 1, li = 0, running = false, cur = null, ci = 0, timer;
-  const caret = '<span class="caret"></span>';
-  const newLine = () => {
-    cur = document.createElement('div'); box.appendChild(cur); ci = 0;
-    while (box.children.length > 40) box.firstChild.remove();
-  };
-  const step = () => {
-    if (!running) return;
-    const text = LINES[li % LINES.length];
-    if (!cur) newLine();
-    if (ci <= text.length) {
-      cur.innerHTML = `<span class="ln">${lineNo}</span>${hl(text.slice(0, ci))}${caret}`;
-      ci += text.length ? Math.ceil(rand(1, 3)) : 1;
-      timer = setTimeout(step, rand(18, 55));
-    } else {
-      cur.innerHTML = `<span class="ln">${lineNo}</span>${hl(text)}`;
-      lineNo++; li++; newLine(); timer = setTimeout(step, rand(80, 260));
-    }
-  };
-  // pre-fill so the screen is never empty
-  for (let i = 0; i < 18; i++) { const d = document.createElement('div'); d.innerHTML = `<span class="ln">${lineNo}</span>${hl(LINES[li % LINES.length])}`; box.appendChild(d); lineNo++; li++; }
-  new IntersectionObserver(([en]) => {
-    const was = running; running = en.isIntersecting;
-    if (running && !was) step(); if (!running) clearTimeout(timer);
-  }).observe($('.jpanel--code'));
-})();
-
-/* ================= JOURNEY ================= */
-(() => {
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 761px)', () => {
-    const track = $('#journeyTrack');
-    const dist = () => track.scrollWidth - innerWidth;
-    let lastPanel = -1;
-    const tween = gsap.to(track, {
-      x: () => -dist(), ease: 'none',
-      scrollTrigger: {
-        trigger: '#journey', pin: true, scrub: 1, end: () => '+=' + dist(), invalidateOnRefresh: true,
-        onUpdate: s => {
-          gsap.set('#journeyLine', { scaleX: s.progress });
-        },
-      },
-    });
-    $$('.jpanel__place').forEach(p => {
-      gsap.fromTo(p, { xPercent: -30 }, { xPercent: -70, ease: 'none', scrollTrigger: { trigger: p.parentElement, containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
-    });
-    gsap.fromTo('.jbg img', { xPercent: 6 }, { xPercent: -6, ease: 'none', scrollTrigger: { trigger: '.jpanel--road', containerAnimation: tween, start: 'left right', end: 'right left', scrub: true } });
-    gsap.fromTo('.kb', { rotateX: 55, rotateZ: -10, y: 60 }, { rotateX: 32, rotateZ: -4, y: -30, ease: 'none', scrollTrigger: { trigger: '.jpanel--shop', containerAnimation: tween, start: 'left right', end: 'center center', scrub: true } });
-    $$('.jpanel__body').forEach(b => {
-      gsap.from(b, { y: 60, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: b.parentElement, containerAnimation: tween, start: 'left 45%' } });
-    });
-  });
-  mm.add('(max-width: 760px)', () => {
-    $$('.jpanel__body').forEach(b => gsap.from(b, { y: 40, opacity: 0, duration: 1, scrollTrigger: { trigger: b, start: 'top 85%' } }));
-  });
-})();
-
-/* ================= DUST: PORTFOLIO + photo blow away, gather into "Three roads." =================
+/* ================= DUST: PORTFOLIO + photo blow away =================
    A fixed overlay of points in screen px. Each point starts on a pixel of the hero (PORTFOLIO glyphs or the photo),
-   blows up into a faint cloud while the hero scrolls out (e1), floats behind the intro, then swirls into a pixel of
-   the Journey title as it arrives (e3). Everything is a function of scrollY, so scrolling up plays it backwards. */
+   blows up into a faint cloud while the hero scrolls out (e1), floats behind the intro, then fades away (e3) as the
+   Experience section arrives. Everything is a function of scrollY, so scrolling up plays it backwards. */
 const Dust = (() => {
   if (reduce) return { arm() {} };
   const hero = $('#hero'), heroCanvas = $('#heroCanvas'), heroSub = $('.hero__sub');
-  const title = $('.jpanel--intro .jpanel__title'), journey = $('#journey'), track = $('#journeyTrack');
+  const nextSection = $('#experience');
   const cv = document.createElement('canvas'); cv.className = 'dust'; cv.setAttribute('aria-hidden', 'true');
   document.body.appendChild(cv);
   let renderer;
@@ -818,16 +663,10 @@ const Dust = (() => {
       }
     }
     const N = S.length / 2; if (!N) return;
-    // --- target: the Journey title, document coords at the moment it settles ---
-    const jt = ScrollTrigger.getAll().find(t => t.pin === journey);
-    const tx = track.getBoundingClientRect().left;                    // undo the horizontal scroll, if any
-    let tOff, endScroll;
-    if (jt) { tOff = jt.start - journey.getBoundingClientRect().top; endScroll = jt.start; U.uPin.value = jt.start; }
-    else { const r = title.getBoundingClientRect(); endScroll = r.top + sy - VH * 0.32; tOff = sy; U.uPin.value = 1e9; }
-    const tgt = glyphPixels(charsOf(title, r => ({ left: r.left - tx, right: r.right - tx, top: r.top + tOff, bottom: r.bottom + tOff, height: r.height })), sm ? 2 : 2);
+    const endScroll = nextSection.getBoundingClientRect().top + sy - VH * 0.15;
     const A = new Float32Array(N * 2), CL = new Float32Array(N * 2), R4 = new Float32Array(N * 4), C1 = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
-      const p = tgt.length ? tgt[(Math.random() * tgt.length) | 0] : { x: W / 2, y: endScroll + VH / 2, c: { col: [1, 1, 1] } };
+      const p = { x: W / 2, y: endScroll + VH / 2, c: { col: [1, 1, 1] } };
       A[i * 2] = p.x; A[i * 2 + 1] = p.y; C1.set(p.c.col, i * 3);
       CL[i * 2] = W * (0.04 + Math.random() * 0.92); CL[i * 2 + 1] = VH * (0.08 + Math.pow(Math.random(), 1.2) * 0.84);
       R4[i * 4] = Math.random(); R4[i * 4 + 1] = Math.random(); R4[i * 4 + 2] = Math.random(); R4[i * 4 + 3] = Math.random();
@@ -858,12 +697,11 @@ const Dust = (() => {
       heroSub.style.opacity = 1 - clamp01(e1 / 0.35);
     }
     lastE1 = e1;
-    title.style.opacity = clamp01((e3 - 0.86) / 0.14);
     const on = e1 > 0 && e3 < 1;
     if (on !== active) { active = on; cv.style.display = on ? 'block' : 'none'; }
     if (!on) return;
-    U.uScroll.value = y; U.uE1.value = e1; U.uE3.value = e3; U.uTime.value = performance.now() / 1000;
-    U.uOut.value = 1 - clamp01((e3 - 0.93) / 0.07);
+    U.uScroll.value = y; U.uE1.value = e1; U.uE3.value = 0; U.uTime.value = performance.now() / 1000;
+    U.uOut.value = 1 - e3;
     renderer.render(scene, camera);
   }
   gsap.ticker.add(tick);
@@ -875,84 +713,6 @@ const Dust = (() => {
 $$('.srow').forEach(r => {
   gsap.from(r, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: r, start: 'top 90%' } });
 });
-
-/* ================= WORK: 3D FLY-THROUGH ================= */
-const PROJECTS = [
-  { id: 'rana-paints', name: 'Rana Paints', cat: 'Paint & hardware store', tag: 'Brand site' },
-  { id: 'rana-paints-shades', name: 'Rana Paints Shades', cat: '7,000+ real paint shades', tag: 'Catalogue + WhatsApp' },
-  { id: 'slate-and-saffron', name: 'Slate & Saffron', cat: 'World veg recipes', tag: 'Content site' },
-  { id: 'roast-and-ritual', name: 'Roast & Ritual', cat: 'Coffee across continents', tag: 'Cinematic scroll' },
-  { id: 'starpath', name: 'StarPath', cat: 'Vedic astrology, live sky', tag: 'Web app' },
-  { id: 'lift-lab', name: 'Lift Lab', cat: 'Gym diet & workout plans', tag: 'Fitness' },
-  { id: 'drugy-drip', name: 'Drugy Drip', cat: 'Streetwear clothing brand', tag: 'E-commerce' },
-  { id: 'DWONcars', name: 'DWON Cars', cat: 'Luxury car rental', tag: 'Booking site' },
-];
-(() => {
-  const world = $('#workWorld'), N = PROJECTS.length;
-  const cards = PROJECTS.map((p, i) => {
-    const url = `https://abhishekrana0909.github.io/${p.id}/`;
-    const el = document.createElement('div'); el.className = 'wcard'; el.dataset.cursor = 'Visit live';
-    el.innerHTML = `<div class="wcard__in"><img src="images/work/${p.id}${small() ? '-s' : ''}.webp" alt="${p.name} website" loading="lazy"><span class="wcard__live">Live</span></div>
-      <div class="wcard__info"><b>${String(i + 1).padStart(2, '0')} · ${p.name}</b><span>${p.tag}</span></div>
-      <a href="${url}" target="_blank" rel="noopener" tabindex="-1" aria-label="Open ${p.name}"></a>`;
-    world.appendChild(el); return { el, p, url, frame: null, timer: 0 };
-  });
-  let GAP, cw, active = -1;
-  const layout = () => {
-    cw = small() ? Math.min(innerWidth * 0.86, 520) : Math.min(innerWidth * 0.44, 780);
-    GAP = small() ? 1000 : 1300;
-    cards.forEach(c => c.el.style.setProperty('--cw', cw + 'px'));
-    cards.forEach(c => { if (c.frame) c.frame.style.transform = `scale(${cw / 1440})`; });
-  };
-  layout(); addEventListener('resize', () => { layout(); update(st ? st.progress : 0); });
-
-  const title = $('#workTitle'), cat = $('#workCat'), idx = $('#workIdx');
-  const setActive = i => {
-    if (i === active) return; active = i;
-    gsap.killTweensOf([title, cat]);
-    gsap.fromTo(title, { opacity: 0, y: 24, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.6, ease: 'power3.out', onStart: () => { title.textContent = PROJECTS[i].name; } });
-    gsap.fromTo(cat, { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.1, onStart: () => { cat.textContent = PROJECTS[i].cat; } });
-    idx.textContent = String(i + 1).padStart(2, '0');
-    Sound.slide();
-    if (small()) return;
-    cards.forEach((c, j) => {
-      clearTimeout(c.timer);
-      if (j === i) c.timer = setTimeout(() => goLive(c), 650);
-      else if (c.frame) { const f = c.frame; c.frame = null; c.el.classList.remove('is-live'); f.classList.remove('ready'); setTimeout(() => f.remove(), 600); }
-    });
-  };
-  const goLive = c => {
-    if (c.frame) return;
-    const f = document.createElement('iframe'); f.className = 'wcard__frame'; f.loading = 'lazy'; f.tabIndex = -1;
-    f.setAttribute('aria-hidden', 'true'); f.title = c.p.name + ' live preview';
-    f.style.transform = `scale(${cw / 1440})`; f.src = c.url;
-    f.onload = () => setTimeout(() => { if (c.frame === f) { f.classList.add('ready'); c.el.classList.add('is-live'); } }, 900);
-    $('.wcard__in', c.el).appendChild(f); c.frame = f;
-  };
-  const update = prog => {
-    const camZ = prog * (N - 1) * GAP;
-    cards.forEach((c, i) => {
-      const side = i % 2 ? 1 : -1;
-      const rel = -i * GAP + camZ;
-      const x = small() ? 0 : side * cw * 0.32 + innerWidth * 0.1;
-      const y = small() ? 40 : side * -30 + 30;
-      const ry = small() ? 0 : side * -10 * Math.min(1, Math.abs(rel) / GAP);
-      let o = rel > 0 ? 1 - rel / 700 : 1 + rel / (GAP * 2.6);
-      o = Math.max(0, Math.min(1, o));
-      c.el.style.transform = `translate3d(${x}px,${y}px,${rel}px) rotateY(${ry}deg)`;
-      c.el.style.opacity = o; c.el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
-      c.el.style.pointerEvents = Math.abs(rel) < GAP * 0.4 ? 'auto' : 'none';
-    });
-    gsap.set('#workBar', { scaleX: prog });
-    setActive(Math.min(N - 1, Math.round(prog * (N - 1))));
-  };
-  let st;
-  st = ScrollTrigger.create({
-    trigger: '#workStage', pin: true, refreshPriority: -1, start: 'top top', end: () => '+=' + innerHeight * N * 0.85, scrub: true,
-    onUpdate: s => update(s.progress),
-  });
-  update(0);
-})();
 
 /* ================= PLAY: DOT MATRIX ================= */
 (() => {
@@ -1057,6 +817,24 @@ if (!touch) $$('.magnet').forEach(b => {
 const fmt = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false });
 const tickClock = () => { $('#clock').textContent = fmt.format(new Date()); };
 tickClock(); setInterval(tickClock, 15000);
+
+/* experience: the orange line draws as the list scrolls into view */
+if (!reduce) gsap.fromTo('#xpList', { '--p': 0 }, { '--p': 1, ease: 'none', scrollTrigger: { trigger: '#xpList', start: 'top 85%', end: 'top 40%', scrub: true } });
+gsap.from('.xp__list li', { y: 40, opacity: 0, duration: 0.9, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: '#xpList', start: 'top 85%' } });
+
+/* moving wall: each row gets a second copy so the loop has no gap (hidden from keyboard and screen readers) */
+if (!reduce) {
+  $$('.wall__row').forEach(row => [...row.children].forEach(a => {
+    const copy = a.cloneNode(true); copy.tabIndex = -1; copy.setAttribute('aria-hidden', 'true'); $('img', copy).alt = ''; row.appendChild(copy);
+  }));
+  $('#wall').classList.add('looping');
+}
+/* pause button (anything that moves for long needs one) */
+$('#wallPause').addEventListener('click', e => {
+  const off = $('#wall').classList.toggle('paused');
+  e.currentTarget.setAttribute('aria-pressed', off);
+  e.currentTarget.textContent = off ? 'Play motion' : 'Pause motion';
+});
 
 /* header WhatsApp button (phones): hidden while the big contact buttons are on screen */
 new IntersectionObserver(([en]) => $('#waFab').classList.toggle('away', en.isIntersecting)).observe($('.contact__btns'));
