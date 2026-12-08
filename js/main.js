@@ -95,24 +95,9 @@ setSoundUI(true);
 soundBtn.addEventListener('click', () => setSoundUI(Sound.enable(!Sound.on)));
 ['pointerdown', 'keydown', 'touchend'].forEach(ev => addEventListener(ev, () => Sound.unlock(), { passive: true }));
 
-/* ================= CURSOR ================= */
-const cursor = $('#cursor'), pill = $('#cursorPill');
+/* ================= POINTER (the computer's own arrow is used; only its position is tracked) ================= */
 const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
-if (!touch) {
-  const cp = { x: mouse.x, y: mouse.y };
-  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
-  addEventListener('pointerdown', () => cursor.classList.add('down'));
-  addEventListener('pointerup', () => cursor.classList.remove('down'));
-  gsap.ticker.add(() => {
-    cp.x += (mouse.x - cp.x) * 0.22; cp.y += (mouse.y - cp.y) * 0.22;
-    cursor.style.transform = `translate3d(${cp.x}px,${cp.y}px,0)`;
-  });
-  document.addEventListener('mouseover', e => {
-    const t = e.target.closest('[data-cursor]');
-    if (t) { pill.textContent = t.dataset.cursor; cursor.classList.add('on'); }
-    else cursor.classList.remove('on');
-  });
-}
+if (!touch) addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
 
 /* ================= SMOOTH SCROLL ================= */
 // if the smooth-scroll library fails to load, fall back to normal scrolling
