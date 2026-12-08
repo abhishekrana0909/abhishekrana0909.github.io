@@ -307,3 +307,14 @@ img{display:block;max-width:100%}
 
 @media (max-width:380px){.nav__logo{font-size:12px}.wafab{padding:0 11px;font-size:12px;right:48px}}
 @media (max-width:420px){#experience h2{font-size:30px}}
+
+/* ---------- section curtains (js: section transitions) ---------- */
+.services,.work,.process,.faq,.contact{position:relative;z-index:1;border-top:1px solid rgba(255,255,255,.16);
+  border-radius:clamp(24px,3.6vw,52px) clamp(24px,3.6vw,52px) 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.75)}
+.services,.process,.contact{background:#0d0d0d}
+.faq{background:#060606}
+/* full-width background, content still capped at 1400px */
+.services,.process,.faq,.contact{max-width:none;padding-left:max(var(--gut),calc((100% - 1400px)/2 + var(--gut)));padding-right:max(var(--gut),calc((100% - 1400px)/2 + var(--gut)))}
+/* heading line masks (padding keeps g and y from being cut) */
+.ln{display:block;overflow:hidden;padding-bottom:.14em;margin-bottom:-.14em}
+.ln>span{display:block}

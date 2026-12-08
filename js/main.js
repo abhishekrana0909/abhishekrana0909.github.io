@@ -126,7 +126,8 @@ gsap.ticker.lagSmoothing(0);
 lenis.stop();
 $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   const id = a.getAttribute('href'); const el = id === '#top' ? 0 : $(id);
-  if (el === null) return; e.preventDefault(); lenis.scrollTo(el, { duration: 1.6 });
+  if (el === null) return; e.preventDefault();
+  lenis.scrollTo(el, { duration: 1.6, offset: el ? -gsap.getProperty(el, 'y') : 0 });   // offset: ignore the curtain shift
 }));
 
 /* ================= HERO PARTICLES ================= */
@@ -662,8 +663,9 @@ const Dust = (() => {
     }
     const N = S.length / 2; if (!N) return;
     // --- target: the Experience heading (page coords); fully formed when it is a third of the way down the screen ---
-    const endScroll = title.getBoundingClientRect().top + sy - VH * 0.32;
-    const tgt = glyphPixels(charsOf(title, r => ({ left: r.left, right: r.right, top: r.top + sy, bottom: r.bottom + sy, height: r.height })), 2);
+    const lift = gsap.getProperty('#experience', 'y');              // the curtain shifts the section once scrolled past
+    const endScroll = title.getBoundingClientRect().top - lift + sy - VH * 0.32;
+    const tgt = glyphPixels(charsOf(title, r => ({ left: r.left, right: r.right, top: r.top - lift + sy, bottom: r.bottom - lift + sy, height: r.height })), 2);
     const A = new Float32Array(N * 2), CL = new Float32Array(N * 2), R4 = new Float32Array(N * 4), C1 = new Float32Array(N * 3);
     for (let i = 0; i < N; i++) {
       const p = tgt.length ? tgt[(Math.random() * tgt.length) | 0] : { x: W / 2, y: endScroll + VH / 2, c: { col: [1, 1, 1] } };
@@ -768,7 +770,6 @@ $$('.srow').forEach(r => {
 })();
 
 /* ================= CONTACT ================= */
-gsap.from('.contact__big', { y: 80, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: '.contact', start: 'top 75%' } });
 gsap.from('.cbtn', { y: 30, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: '.contact__btns', start: 'top 92%' } });
 if (!touch) $$('.magnet').forEach(b => {
   b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.3, y: (e.clientY - r.top - r.height / 2) * 0.4, duration: 0.4 }); });
@@ -840,6 +841,28 @@ $('#wallPause').addEventListener('click', e => {
 /* header WhatsApp button (phones): hidden while the big contact buttons are on screen */
 new IntersectionObserver(([en]) => $('#waFab').classList.toggle('away', en.isIntersecting)).observe($('.contact__btns'));
 $$('.qa').forEach(d => d.addEventListener('toggle', () => ScrollTrigger.refresh()));
+
+/* ================= SECTION TRANSITIONS: curtain + rising heading lines ================= */
+if (!reduce) ['#services', '#work', '#process', '#faq', '#contact'].forEach(id => {
+  const next = $(id);
+  // curtain: the section before lags behind and dims while this one slides up over it
+  gsap.to(next.previousElementSibling, { y: () => innerHeight * 0.3, opacity: 0.35, ease: 'none',
+    scrollTrigger: { trigger: next, start: 'top 60%', end: 'top top', scrub: true, invalidateOnRefresh: true } });
+  // heading: each line (split at <br>) rises out of its own mask
+  $$('h2', next).forEach(h => {
+    const lines = [[]];
+    [...h.childNodes].forEach(n => n.nodeName === 'BR' ? lines.push([]) : lines[lines.length - 1].push(n));
+    h.textContent = '';
+    const inners = lines.map(nodes => {
+      const mask = document.createElement('span'), inner = document.createElement('span');
+      mask.className = 'ln'; inner.append(...nodes); mask.append(inner); h.append(mask, ' ');
+      return inner;
+    });
+    gsap.from(inners, { yPercent: 115, duration: 1.1, stagger: 0.15, ease: 'power4.out', scrollTrigger: { trigger: h, start: 'top 88%' } });
+  });
+  $$('.label, .contact__sub, .steps li, .qa', next).forEach(el =>
+    gsap.from(el, { y: 24, opacity: 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 92%' } }));
+});
 
 ScrollTrigger.sort();
 document.fonts.ready.then(() => { ScrollTrigger.sort(); ScrollTrigger.refresh(); });
